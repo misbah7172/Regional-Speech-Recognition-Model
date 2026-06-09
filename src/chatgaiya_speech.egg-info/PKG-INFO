@@ -1,0 +1,134 @@
+Metadata-Version: 2.4
+Name: chatgaiya-speech
+Version: 0.1.0
+Summary: Offline Chittagonian speech dataset collection pipeline
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+Requires-Dist: openai-whisper>=20231117
+Requires-Dist: torch>=2.1
+Requires-Dist: sounddevice>=0.4.6
+Requires-Dist: soundfile>=0.12.1
+Requires-Dist: numpy>=1.24
+Requires-Dist: pydantic>=2.5
+Requires-Dist: tqdm>=4.66
+
+# Chatgaiya Speech Dataset Pipeline
+
+Offline data collection and dataset building pipeline for Chittagonian speech.
+
+## Features
+
+- Record microphone audio or import an existing audio file
+- Run local Whisper ASR with GPU and CPU fallback
+- Collect verified Chittagonian, Bangla, and English labels from a human
+- Validate dataset entries before storage
+- Store records locally in append-only JSONL
+- Export verified samples to a Hugging Face-style folder
+- Keep audio and metadata ready for later ASR fine-tuning
+
+## Project Structure
+
+```text
+Chatgaiya_Speech/
+  README.md
+  requirements.txt
+  dataset_schema.json
+  examples/
+    collect_sample.py
+    export_hf_dataset.py
+  src/
+    chatgaiya_speech/
+      __init__.py
+      audio_recorder.py
+      asr_engine.py
+      config.py
+      dataset_manager.py
+      models.py
+      storage.py
+      validation_engine.py
+      training/
+        __init__.py
+        prepare_manifest.py
+        train_whisper_skeleton.py
+```
+
+## Setup
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+pip install -e .
+```
+
+Whisper must be available locally for fully offline execution. Download or cache the selected model before going offline.
+
+## Collect A Sample
+
+Record from microphone:
+
+```powershell
+python examples/collect_sample.py --record-seconds 8
+```
+
+Use an existing audio file:
+
+```powershell
+python examples/collect_sample.py --audio-path data\audio\sample.wav
+```
+
+The script will:
+
+1. Create or copy the audio file into `data/audio`
+2. Run Whisper ASR
+3. Ask for verified CTG, Bangla, and English text
+4. Validate the full record
+5. Append it to `data/dataset.jsonl`
+
+## Export Verified Dataset
+
+```powershell
+python examples/export_hf_dataset.py
+```
+
+Output:
+
+```text
+exports/hf_dataset/
+  metadata.jsonl
+  audio/
+```
+
+## Training Skeleton
+
+Prepare a training manifest:
+
+```powershell
+python -m chatgaiya_speech.training.prepare_manifest --dataset data\dataset.jsonl --output data\train_manifest.jsonl
+```
+
+Start from `src/chatgaiya_speech/training/train_whisper_skeleton.py` for a future Whisper fine-tuning job.
+
+## Dataset Record
+
+```json
+{
+  "id": "string",
+  "audio_path": "string",
+  "ctg_text": "string",
+  "bn_text": "string",
+  "en_text": "string",
+  "asr_output": "string",
+  "confidence": 0.0,
+  "verified": true,
+  "timestamp": "2026-06-04T10:30:00+00:00"
+}
+```
+
+## Notes
+
+- This project does not include a chatbot interface.
+- Translations are never auto-generated as final truth.
+- User-provided labels are never overwritten.
+- Records must pass validation before storage.
+- Use `WHISPER_DEVICE=cpu` to force CPU mode.

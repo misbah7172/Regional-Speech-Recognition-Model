@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RegionalSpeechRecord",
+  "type": "object",
+  "required": [
+    "id",
+    "speech_category",
+    "audio_path",
+    "ctg_text",
+    "bn_text",
+    "en_text",
+    "asr_output",
+    "confidence",
+    "verified",
+    "timestamp"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "speech_category": {
+      "type": "string",
+      "minLength": 1
+    },
+    "audio_path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "ctg_text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "bn_text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "en_text": {
+      "type": "string",
+      "minLength": 1
+    },
+    "asr_output": {
+      "type": "string"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
